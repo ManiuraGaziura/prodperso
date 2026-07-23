@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import styles from './Product.module.scss';
@@ -14,17 +14,17 @@ const Product = ({ name, title, colors, sizes, basePrice }) => {
     ];
   };
 
-  const getPrice = () => {
+  const price = useMemo(() => {
     const selectedSize = sizes.find(size => size.name === currentSize);
     return basePrice + (selectedSize ? selectedSize.additionalPrice : 0);
-  };
+  }, [basePrice, currentSize, sizes]);
 
   const handleSubmit = event => {
     event.preventDefault();
 
     console.log({
       name: title,
-      price: getPrice(),
+      price,
       color: currentColor,
       size: currentSize,
     });
@@ -42,7 +42,7 @@ const Product = ({ name, title, colors, sizes, basePrice }) => {
       <div>
         <header>
           <h2 className={styles.name}>{title}</h2>
-          <span className={styles.price}>Price: {getPrice()}$</span>
+          <span className={styles.price}>Price: {price}$</span>
         </header>
         <form onSubmit={handleSubmit}>
           <div className={styles.sizes}>
